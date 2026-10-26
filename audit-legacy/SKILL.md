@@ -151,8 +151,10 @@ paraît seulement très lent.
 ### Lancement par le workflow
 
 Lancer `axes.workflow.js`, rangé à côté de ce fichier, avec l'outil Workflow :
-`scriptPath` reçoit le chemin complet du fichier, `args` la cartographie de
-l'étape 1.
+lire le fichier et passer son contenu entier dans `script`, et la cartographie
+de l'étape 1 dans `args`. `scriptPath` est refusé pour un fichier situé hors du
+dossier de travail et des dossiers ajoutés à la session, ce qui est le cas du
+dossier des skills (constaté le 25/10/2026).
 
 ```json
 { "axes": [ { "nom": "auth", "modele": "opus", "consigne": "…", "rapport": "…" } ] }
@@ -222,9 +224,8 @@ Le tableau entier versé dans la réponse est le premier poste de la session
 principale : elle le repaie à chaque requête jusqu'à la fin. Le fichier reste
 consultable par `grep` quand une vérification le demande. Ranger ces fichiers
 dans le dossier temporaire de la session : hors du dépôt audité, ils ne salissent
-pas son `git status`, et l'agent doit pouvoir y écrire sans demande de
-permission, qu'il attendrait sans le dire (à confirmer au premier lancement
-réel). Ce dossier disparaît avec la session : ce qui doit durer
+pas son `git status`, et l'agent y écrit sans demande de permission, qu'il
+attendrait sans le dire (constaté le 25/10/2026 avec le workflow). Ce dossier disparaît avec la session : ce qui doit durer
 passe dans la note de l'étape 6.
 
 Les agents proposent les tests, la session principale choisit lesquels mener et
@@ -379,10 +380,14 @@ sous-agents.
   (fournis à la fin de chaque tâche) ; pour la session, le bloc Session de
   `/usage` en fin d'audit (une session neuve part de zéro).
   Sans mesure, la répartition des modèles reste une hypothèse.
-- **Agents du workflow** : leur détail se lit dans le dossier de transcription du
-  lancement (`journal.jsonl`, un fichier `agent-<id>.jsonl` par agent), dont le
-  résultat de l'outil Workflow donne le chemin. Le format reste à confirmer au
-  premier lancement réel.
+- **Agents du workflow** : le résultat de l'outil Workflow donne le dossier de
+  transcription du lancement. Pour chaque agent, `agent-<id>.meta.json` porte
+  le type d'agent, l'axe et le modèle demandé ; `agent-<id>.jsonl` porte, à
+  chaque réponse, le modèle réel et la consommation (`usage`, à compter une
+  fois par `message.id`), les appels d'outils et les horodatages, d'où la
+  durée. La notification de fin donne en plus un total (agents, tokens,
+  appels d'outils, durée), dont le décompte de tokens ne recoupe pas la somme
+  des `usage` : relever les deux, sans les mélanger.
 
 ## Étape 6 : consigner
 
